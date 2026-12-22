@@ -28,7 +28,7 @@ Capture One writes a `CaptureOne` folder beside every folder of photos it opens:
 
 ## Install
 
-Windows 10/11, NTFS on both disks, **Python 3.11 or newer** (it reads the rules with the standard `tomllib`). Nothing else to install: download `c1_cache_link.py` and open the settings at its top:
+Windows 10/11, NTFS on both disks, **Python 3.12 or newer**. Nothing else to install: download `c1_cache_link.py` and open the settings at its top:
 
 ```python
 CACHE_ROOT = r"E:\C1_Cache"   # the fast disk (--to)
@@ -84,6 +84,7 @@ to = "none"                    # ... keeps a real Cache beside its photos
 - **`"none"`** means Capture One's own default: a real `Cache` folder beside the photos, no junction.
 - **Changing your mind:** edit the file, run `link` to see the plan, then `link --apply`. Only the caches whose place changed are moved; a cache a rule now sends to `"none"` comes back beside the photos.
 - **New SSD:** change `default` (or a `to`) and run `link` — with a rules file, that replaces `move --to`.
+- **New drive letter for the photo disk:** change `SOURCE_ROOTS` and every `source` before the next `link`. A rule with the old letter matches nothing, and its caches go to the default place.
 - A malformed file (unknown key, relative path, duplicate source or name, bad TOML) is reported with its name, and nothing changes.
 
 ---
@@ -95,7 +96,7 @@ One line each.
 - **Nothing changes without `--apply`.** Every command first prints what it would do.
 - **The edits are never touched.** Only a folder named `Cache` directly inside a `CaptureOne` folder is moved or deleted; `Settings*` and the photos stay where they are.
 - **A cache is deleted only after its copy is complete and checked** (every file there, same size), or with `--discard` when you asked for it. A copy is made under a temporary name and renamed only when finished.
-- **Fail closed.** Not enough space on any destination disk, Capture One running, a malformed rules file: the run stops before the first byte is copied, exit 2.
+- **Fail closed.** Not enough space on any destination disk, Capture One running, a malformed rules file: the run stops before the first byte is copied, exit 2. Capture One is looked for only once, before the first change: do not open it until the run ends.
 - **A failed folder is put back as it was**, and the run goes on with the next one; an interrupted run is cleaned up by the next one.
 - **Nothing is skipped silently.** A `Cache` that is a file is counted in the summary and left alone; a folder that cannot be read is listed and makes the run exit 1.
 
